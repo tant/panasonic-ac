@@ -2,7 +2,7 @@ substitutions:
   name: panasonic-ac
   # cnt: cổng CN-CNT; wlan: cổng CN-WLAN
   ac_type: cnt
-  components_dir: ../esphome-panasonic-ac/components
+  components_dir: components
 
 esphome:
   name: ${name}

@@ -7,4 +7,4 @@ secrets.yaml
 # tài liệu và mô hình của bên thứ ba, không phát tán lại
 docs/**/*.pdf
 docs/**/*.jpg
-board/case/asm.step
+enclosure/asm.step
