@@ -1,0 +1,95 @@
+substitutions:
+  name: panasonic-ac
+  # cnt: cổng CN-CNT; wlan: cổng CN-WLAN
+  ac_type: cnt
+  components_dir: ../esphome-panasonic-ac/components
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: true
+
+esp32:
+  board: seeed_xiao_esp32s3
+  # ESPHome mặc định 4MB, XIAO ESP32-S3 có 8MB
+  flash_size: 8MB
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+# Chưa có Wi-Fi hoặc không vào được mạng đã lưu thì thiết bị tự phát mạng riêng
+wifi:
+  ap:
+    password: !secret ap_password
+
+captive_portal:
+
+# Trang điều khiển trên thiết bị, dùng được khi không có Home Assistant
+web_server:
+  version: 3
+  local: true  # giao diện nằm trong thiết bị, không cần Internet
+  auth:
+    type: digest  # không gửi mật khẩu dạng đọc được qua mạng
+    username: admin
+    password: !secret web_password
+
+api:
+  # không tự khởi động lại khi không có Home Assistant kết nối
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_key
+
+ota:
+  platform: esphome
+  password: !secret ota_password
+
+# Xóa cấu hình đã lưu: cấp điện 5 lần liên tiếp, mỗi lần ngắt trong vòng 10 giây
+factory_reset:
+  resets_required: 5
+
+button:
+  - platform: factory_reset
+    id: reset_button
+    name: Factory Reset
+
+# Nút SW1 trên bo: giữ ít nhất 5 giây rồi thả để xóa cấu hình đã lưu
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO9
+      mode: INPUT_PULLUP
+      inverted: true
+    id: reset_key
+    on_click:
+      min_length: 5s
+      max_length: 30s
+      then:
+        - button.press: reset_button
+
+uart:
+  tx_pin: GPIO5
+  rx_pin: GPIO6
+  baud_rate: 9600
+  parity: EVEN
+
+external_components:
+  source:
+    type: local
+    path: ${components_dir}
+  components: [panasonic_ac]
+
+climate:
+  - platform: panasonic_ac
+    type: ${ac_type}
+    name: Panasonic AC
+    horizontal_swing_select:
+      name: Panasonic AC Horizontal Swing Mode
+    vertical_swing_select:
+      name: Panasonic AC Vertical Swing Mode
+    outside_temperature:
+      name: Panasonic AC Outside Temperature
+    defrost_sensor:
+      name: Panasonic AC Defrost Status

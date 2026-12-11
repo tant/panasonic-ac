@@ -1,0 +1,3 @@
+[submodule "esphome-panasonic-ac"]
+	path = esphome-panasonic-ac
+	url = https://github.com/DomiStyle/esphome-panasonic-ac
